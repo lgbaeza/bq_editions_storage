@@ -11,7 +11,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/params.sh"
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN="true"
 
 if [[ ! -f "$PROJECTS_CSV" || ! -f "$REGIONS_CSV" || ! -f "$STORAGE_CSV" ]]; then
-  echo "[ERROR] Faltan archivos CSV requeridos. Ejecuta 00_setup.sh y 01_b_analyze_storage_strategy.sh." >&2
+  echo "[ERROR] Faltan archivos CSV requeridos. Ejecuta 00_setup.sh y 01_c_analyze_storage_strategy.sh." >&2
   exit 1
 fi
 

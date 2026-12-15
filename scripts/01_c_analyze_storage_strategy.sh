@@ -2,7 +2,7 @@
 if [ -z "${BASH_VERSION:-}" ]; then exec /usr/bin/env bash "$0" "$@"; fi
 set +o posix; unset POSIXLY_CORRECT
 # ==============================================================================
-# 01_b_analyze_storage_strategy.sh - Analiza compresión y eficiencia de costos
+# 01_c_analyze_storage_strategy.sh - Analiza compresión y eficiencia de costos
 #                                    (LOGICAL vs PHYSICAL) sobre projects.csv y
 #                                    regions.csv sin requerir un admin project global.
 # Salida                           : storage_strategy.csv

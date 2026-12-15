@@ -19,9 +19,11 @@ echo "timestamp_utc,check_type,resource,location,expected,actual,status" > "$EDI
 PASS=0
 FAIL=0
 
-# 1. Verificar cada reserva Editions destino definida en editions.csv
+# 1. Verificar cada reserva Editions destino única definida en editions.csv
 if [[ -f "$EDITIONS_CSV" ]]; then
-  while IFS=',' read -r src_admin loc flat_res _ _ dst_admin target_res edition base_slots max_slots _ _ || [[ -n "${src_admin:-}" ]]; do
+  SEEN_TARGETS=$(mktemp)
+  trap 'rm -f "$SEEN_TARGETS"' EXIT
+  while IFS=',' read -r src_admin loc flat_res _ _ _ _ dst_admin target_res edition base_slots max_slots _ _ || [[ -n "${src_admin:-}" ]]; do
     src_admin=$(echo "${src_admin:-}" | tr -d '\r"' | xargs)
     [[ -z "$src_admin" || "$src_admin" == "source_admin_project" ]] && continue
     dst_admin=$(echo "${dst_admin:-$src_admin}" | tr -d '\r"' | xargs)
@@ -30,6 +32,11 @@ if [[ -f "$EDITIONS_CSV" ]]; then
     edition=$(echo "$edition" | tr -d '\r"' | tr '[:lower:]' '[:upper:]' | xargs)
     base_slots=$(echo "${base_slots:-0}" | tr -d '\r"' | xargs)
     max_slots=$(echo "${max_slots:-0}" | tr -d '\r"' | xargs)
+
+    TGT_KEY="${dst_admin}|${loc}|${target_res}"
+    grep -qxF "$TGT_KEY" "$SEEN_TARGETS" && continue
+    echo "$TGT_KEY" >> "$SEEN_TARGETS"
+
     TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
     if RES_JSON=$(bq show --reservation --project_id="$dst_admin" --location="$loc" --format=json "$target_res" 2>/dev/null); then

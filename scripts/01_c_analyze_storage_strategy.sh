@@ -81,7 +81,12 @@ while IFS= read -r region; do
     ORDER BY monthly_savings_usd DESC"
 
     if OUT=$(bq query --project_id="$proj" --location="$region" --use_legacy_sql=false --format=csv --max_rows=100000 --quiet "$SQL" 2>/dev/null); then
-      [[ -n "$OUT" ]] && echo "$OUT" | tail -n +2 >> "$STORAGE_CSV"
+      ROWS=$(echo "$OUT" | tail -n +2 | sed '/^$/d')
+      if [[ -n "$ROWS" ]]; then
+        echo "$ROWS" >> "$STORAGE_CSV"
+        ROW_COUNT=$(echo "$ROWS" | wc -l | xargs)
+        echo "[INFO] ${proj} (${region}): ${ROW_COUNT} dataset(s) escritos en ${STORAGE_CSV}"
+      fi
     fi
   done < <(list_csv "$PROJECTS_CSV")
 done < <(list_csv "$REGIONS_CSV")
